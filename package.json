@@ -1,8 +1,8 @@
 {
   "name": "chess-xox",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "Real-time two-player chess site with Google accounts and persistent Elo ratings.",
+  "description": "Real-time two-player chess site with email/password accounts and persistent Elo ratings.",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
@@ -11,9 +11,9 @@
     "node": ">=18"
   },
   "dependencies": {
+    "bcryptjs": "^2.4.3",
     "chess.js": "^1.4.0",
     "express": "^4.21.2",
-    "google-auth-library": "^9.15.1",
     "pg": "^8.13.1",
     "socket.io": "^4.8.1"
   }

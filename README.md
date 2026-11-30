@@ -1,6 +1,6 @@
 # Chess.xox
 
-A real-time two-player chess game. The server validates moves and clocks, shows captured material and material advantage, and can save player usernames and Elo ratings with Google sign-in.
+A real-time two-player chess game. The server validates moves and clocks, shows captured material and material advantage, and stores Elo ratings for registered players.
 
 ## Run locally
 
@@ -9,14 +9,16 @@ npm install
 npm start
 ```
 
-The game works for guest play without account configuration. To enable Google accounts and persistent ratings, configure a PostgreSQL database and the following server environment variables:
+## Account and deployment setup
 
-- `DATABASE_URL` — PostgreSQL connection string.
-- `GOOGLE_CLIENT_ID` — OAuth 2.0 Web client ID from Google Cloud Console. Add the website origin to the OAuth client's Authorized JavaScript origins.
-- `SESSION_SECRET` — a long, stable random secret used to sign login sessions; keep it private and do not change it unless you want to invalidate all sessions.
-- `PUBLIC_SERVER_URL` — optional public URL of this game server if the web page is hosted on a different origin (for example, GitHub Pages); do not include a trailing slash.
+Accounts use email and password for sign-up and login. The display name is separate from the email and is only the name shown on the account profile; it is not used to log in. Only logged-in accounts can create or join games. New accounts start at 800 Elo, and ratings and game counts are stored in PostgreSQL.
+
+Configure these server environment variables before deploying:
+
+- `DATABASE_URL` — PostgreSQL connection string. The server creates the accounts table on startup.
+- `SESSION_SECRET` — a long, stable random secret used to sign login sessions. Keep it private; changing it invalidates existing sessions.
 - `DATABASE_SSL=true` — optional, enable if your PostgreSQL provider requires SSL.
+- `PUBLIC_SERVER_URL` — optional backend URL when the web page is hosted on another origin, without a trailing slash.
+- `FRONTEND_ORIGIN` — optional exact origin of a separately hosted frontend when using `PUBLIC_SERVER_URL`; this origin is allowed to call the account API.
 
-The server creates the player table and unique username index on startup. A new Google account starts at 800 Elo and chooses a username before playing. Elo and game counts are updated when a game ends. Existing guests can still play, but their ratings are temporary and reset when the server restarts.
-
-In Google Cloud Console, configure the OAuth consent screen and create a Web application OAuth client. Set the exact hosted-site origin as an authorized JavaScript origin. Add the server's environment variables in the hosting provider before deploying.
+The signup endpoint hashes passwords with bcrypt before storing them. Email is normalized to lowercase. Passwords must be 10–72 characters, and display names may be 1–32 characters. Keep `SESSION_SECRET` configured in production so account sessions remain valid after server restarts.
